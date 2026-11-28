@@ -1,0 +1,13 @@
+{
+	"appId": "com.mysticstechnology.numbergarden",
+	"appName": "Number Garden",
+	"webDir": "www",
+	"ios": {
+		"contentInset": "never",
+		"backgroundColor": "#bfe8ff",
+		"scrollEnabled": false
+	},
+	"packageClassList": [
+		"NativePurchasesPlugin"
+	]
+}
