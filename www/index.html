@@ -136,6 +136,10 @@ padding:6px 14px;border-radius:18px;opacity:0;transform:scale(.6);transition:.2s
 .thl{width:clamp(48px,9vw,72px)!important;height:auto;background:#fff;border-radius:18px;padding:6px}
 #q.colq{font-size:clamp(46px,9vw,76px)}.col{display:inline-grid;grid-template-columns:auto auto;column-gap:.25em;text-align:right;font-variant-numeric:tabular-nums;line-height:1.08}
 .col .ln{border-top:6px solid currentColor;padding-top:4px}
+.graph2{width:clamp(280px,56vw,500px);max-width:100%;height:auto}.graph2 text,.pie2 text,.dial text{font:800 14px "Baloo 2",sans-serif;fill:#2a2340}
+.pie2{width:clamp(280px,52vw,440px);max-width:100%;height:auto}.pie2 .pl{font-size:16px}.pie2 .lg{font-size:17px}.dial{width:clamp(180px,30vw,250px);height:auto}.dial text{font-size:12px}
+#pic:has(.graph2,.pie2,.dial,.tb){width:100%}
+.tb{border-collapse:collapse;font-size:clamp(16px,2.4vw,20px);font-weight:700;margin:0 auto}.tb th,.tb td{border:2px solid var(--shade);padding:6px 16px}.tb th{background:var(--sky2)}.tb td:last-child{text-align:right}
 .hop{animation:hop .5s}
 .end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:10px}
 .end .big{display:flex;gap:10px}.end .big svg{width:clamp(70px,16vw,110px);height:auto;animation:pop .5s backwards}
@@ -269,6 +273,14 @@ const WORLDS=[
  {id:'frac',g:2,name:'Fractions',age:'Halves, thirds, quarters'},
  {id:'time5',g:2,name:'Time to 5 minutes',age:'Read the clock'},
  {id:'t2',g:2,name:'Tricky times tables',age:'6, 7, 8 and 9 (P3)'},
+ {id:'n1000',g:2,name:'Numbers to 1000',age:'Place value, compare, round'},
+ {id:'col1000',g:2,name:'Column sums to 1000',age:'3-digit add and subtract'},
+ {id:'money2',g:2,name:'Dollars and cents',age:'Prices, totals, change'},
+ {id:'meas2',g:2,name:'Length, mass & volume',age:'Units, conversions, scales'},
+ {id:'shapes2',g:2,name:'Shape facts',age:'Sides, corners, right angles'},
+ {id:'calendar',g:2,name:'Calendar',age:'Days, months, dates'},
+ {id:'bargraph',g:2,name:'Bar graphs',age:'Read graphs with scales'},
+ {id:'wp2',g:2,name:'Word problems',age:'One- and two-step stories'},
  {id:'place',g:3,name:'Place value & rounding',age:'Numbers to 1 million'},
  {id:'factors',g:3,name:'Factors & multiples',age:'Common factors and multiples'},
  {id:'muldiv',g:3,name:'Multiply & divide',age:'Up to 4 digits, remainders'},
@@ -276,17 +288,30 @@ const WORLDS=[
  {id:'dec4',g:3,name:'Decimals',age:'Add, subtract, round, multiply'},
  {id:'areap',g:3,name:'Area & perimeter',age:'Rectangles and squares'},
  {id:'clock24',g:3,name:'24-hour clock',age:'Convert and find durations'},
+ {id:'mental',g:3,name:'Mental maths',age:'× and ÷ in your head'},
+ {id:'fracdec',g:3,name:'Fractions & decimals',age:'Change one into the other'},
+ {id:'angles',g:3,name:'Angles & symmetry',age:'Turns, angles, compass'},
+ {id:'linegraph',g:3,name:'Line graphs & tables',age:'Read data over time'},
  {id:'order',g:4,name:'Order of operations',age:'Brackets first!'},
  {id:'fr5',g:4,name:'Multiply & divide fractions',age:'Fractions and mixed numbers'},
  {id:'pct5',g:4,name:'Percentage',age:'Percent of, discounts'},
  {id:'ratio',g:4,name:'Ratio',age:'Simplify and share'},
  {id:'vol5',g:4,name:'Triangles & volume',age:'Area of triangles, cuboids'},
  {id:'avg5',g:4,name:'Average & rate',age:'Averages and unit cost'},
+ {id:'fracadd',g:4,name:'Adding unlike fractions',age:'Different denominators'},
+ {id:'dec5',g:4,name:'Decimals × and ÷',age:'By 10, 100, 1000 and whole numbers'},
+ {id:'units',g:4,name:'Unit conversion',age:'km, kg, ℓ, hours'},
+ {id:'anglesum',g:4,name:'Angles in shapes',age:'Lines, points, triangles'},
  {id:'alg',g:5,name:'Algebra',age:'Evaluate, simplify, solve'},
  {id:'frdiv',g:5,name:'Dividing fractions',age:'Fraction ÷ fraction'},
  {id:'pct6',g:5,name:'Percentage change',age:'Increase, decrease, GST'},
  {id:'circ',g:5,name:'Circles',age:'Circumference and area'},
- {id:'speed',g:5,name:'Speed',age:'Distance, time, speed'}];
+ {id:'speed',g:5,name:'Speed',age:'Distance, time, speed'},
+ {id:'powers',g:5,name:'Squares & cubes',age:'Powers and square roots'},
+ {id:'propo',g:5,name:'Rates & proportion',age:'Unit rates, scaling, best buy'},
+ {id:'pie',g:5,name:'Pie charts',age:'Fractions and percentages'},
+ {id:'vol6',g:5,name:'Volume & liquid',age:'Cubes, tanks and litres'},
+ {id:'wp6',g:5,name:'Challenge word problems',age:'Fractions, %, ratio, average'}];
 const HI=new Set(['place','factors','muldiv','fr4','dec4','areap','clock24','order','fr5','pct5','ratio','vol5','avg5','alg','frdiv','pct6','circ','speed']);
 {const C=['#ff8a5b','#f5a623','#2bb3e0','#9b7bff','#ff5fa2','#3fbf6a'],k=[0,0,0,0,0,0];for(const w of WORLDS)w.col=C[k[w.g]++%6]}
 const PRAISE=['Great job!','Well done!','You got it!','Super!','Hooray!','Brilliant!'];
@@ -596,11 +621,227 @@ function genNew(id,i,L){const t=pick(THINGS);
   const ans=x[1]+y[1];return{pic,text:`${cap(pl(x[0]))} and ${pl(y[0])} altogether?`,words:1,say:'How many altogether?',ans,ch:choices(ans,4,0,20,[ans+1,ans-1,x[1]])}}
  return null}
 
+const NAMES=['Ali','Mei Ling','Raj','Siti','Wei Jie','Priya','Ahmad','Hui Min'];
+const n1=x=>x.toLocaleString('en-US');
+const SK='stroke="#2bb3e0" stroke-width="5" stroke-linejoin="round"';
+const regPts=(n,cx,cy,r,rot)=>Array.from({length:n},(_,k)=>{const a=-Math.PI/2+(rot||0)+k*2*Math.PI/n;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]});
+const ptsStr=p=>p.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
+const SHP={
+ 'square':{p:[[30,30],[170,30],[170,170],[30,170]],ra:4,sym:4},
+ 'rectangle':{p:[[10,55],[190,55],[190,145],[10,145]],ra:4,sym:2},
+ 'right-angled triangle':{p:[[35,170],[175,170],[35,35]],ra:1,sym:0},
+ 'equilateral triangle':{p:regPts(3,100,115,85),ra:0,sym:3},
+ 'isosceles triangle':{p:[[100,20],[160,175],[40,175]],ra:0,sym:1},
+ 'trapezium':{p:[[30,40],[120,40],[180,165],[30,165]],ra:2,sym:0},
+ 'parallelogram':{p:[[60,50],[190,50],[140,155],[10,155]],ra:0,sym:0},
+ 'kite':{p:[[100,15],[160,80],[100,185],[40,80]],ra:0,sym:1},
+ 'regular pentagon':{p:regPts(5,100,105,85),ra:0,sym:5},
+ 'regular hexagon':{p:regPts(6,100,100,85),ra:0,sym:6}};
+const shapePic=name=>`<svg class="geo" viewBox="0 0 200 200"><polygon points="${ptsStr(SHP[name].p)}" fill="#cfeefd" ${SK}/></svg>`;
+const polyPic=n=>`<svg class="geo" viewBox="0 0 200 200"><polygon points="${ptsStr(regPts(n,100,104,84,n===4?Math.PI/4:0))}" fill="#cfeefd" ${SK}/></svg>`;
+const LN='stroke="#2a2340" stroke-width="4" stroke-linecap="round"';
+function angPic(a){const x0=150,y0=150,r=120,rad=a*Math.PI/180;
+ return `<svg class="geo" viewBox="0 0 300 175"><line x1="${x0}" y1="${y0}" x2="${x0+135}" y2="${y0}" ${LN}/><line x1="${x0}" y1="${y0}" x2="${(x0+r*Math.cos(rad)).toFixed(1)}" y2="${(y0-r*Math.sin(rad)).toFixed(1)}" ${LN}/>`+
+ (a===90?`<path d="M${x0+24} ${y0}V${y0-24}H${x0}" fill="none" stroke="#ff6b6b" stroke-width="3"/>`:`<path d="M${x0+34} ${y0}A34 34 0 0 0 ${(x0+34*Math.cos(rad)).toFixed(1)} ${(y0-34*Math.sin(rad)).toFixed(1)}" fill="none" stroke="#ff6b6b" stroke-width="3"/>`)+`<circle cx="${x0}" cy="${y0}" r="5" fill="#2a2340"/></svg>`}
+function raysPic(angs,labels){const x0=150,y0=angs.length>2?100:150,r=105;let s=`<svg class="geo" viewBox="0 0 300 ${angs.length>2?200:175}">`;
+ if(angs.length===2)s+=`<line x1="20" y1="${y0}" x2="280" y2="${y0}" ${LN}/>`;
+ let acc=0;const dirs=[0];for(const a of angs.slice(0,-1)){acc+=a;dirs.push(acc)}
+ for(const d of dirs){const m=d*Math.PI/180;if(angs.length>2||d>0)s+=`<line x1="${x0}" y1="${y0}" x2="${(x0+r*Math.cos(m)).toFixed(1)}" y2="${(y0-r*Math.sin(m)).toFixed(1)}" ${LN}/>`}
+ acc=0;angs.forEach((a,k)=>{const m=(acc+a/2)*Math.PI/180,rr=a<40?78:50;s+=`<text x="${(x0+rr*Math.cos(m)).toFixed(1)}" y="${(y0-rr*Math.sin(m)+6).toFixed(1)}" text-anchor="middle">${labels[k]}</text>`;acc+=a});
+ return s+`<circle cx="${x0}" cy="${y0}" r="5" fill="#2a2340"/></svg>`}
+function triPic2(A,B,lab){const C=180-A-B,r=Math.PI/180,AB=240,AC=AB*Math.sin(B*r)/Math.sin(C*r),P=[[0,0],[AB,0],[AC*Math.cos(A*r),-AC*Math.sin(A*r)]];
+ const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),mnx=Math.min(...xs)-40,mxx=Math.max(...xs)+40,mny=Math.min(...ys)-30,mxy=36,cx=(xs[0]+xs[1]+xs[2])/3,cy=(ys[0]+ys[1]+ys[2])/3;
+ let s=`<svg class="geo" viewBox="${mnx.toFixed(0)} ${mny.toFixed(0)} ${(mxx-mnx).toFixed(0)} ${(mxy-mny).toFixed(0)}"><polygon points="${ptsStr(P)}" fill="#ffe1c9" stroke="#ff8a5b" stroke-width="4" stroke-linejoin="round"/>`;
+ P.forEach((p,k)=>{const dx=cx-p[0],dy=cy-p[1],d=Math.hypot(dx,dy),f=Math.min(42,d*.45);s+=`<text x="${(p[0]+dx/d*f).toFixed(1)}" y="${(p[1]+dy/d*f+6).toFixed(1)}" text-anchor="middle">${lab[k]}</text>`});
+ return s+'</svg>'}
+function barHPic(items,scale,max){const W=440,left=96,rh=38,H=items.length*rh+46,ux=(W-left-24)/max;let s=`<svg class="graph2" viewBox="0 0 ${W} ${H}">`;
+ for(let v=0;v<=max;v+=scale){const x=left+v*ux;s+=`<line x1="${x}" y1="8" x2="${x}" y2="${H-30}" stroke="#e1dbf2" stroke-width="1.5"/><text x="${x}" y="${H-10}" text-anchor="middle">${v}</text>`}
+ items.forEach(([n,v],k)=>{const y=14+k*rh;s+=`<text x="${left-8}" y="${y+18}" text-anchor="end">${n}</text><rect x="${left}" y="${y}" width="${v*ux}" height="${rh-12}" rx="4" fill="${['#ff8a5b','#f5a623','#2bb3e0','#9b7bff','#3fbf6a'][k]}"/>`});
+ return s+'</svg>'}
+function linePic(labels,vals,step,max){const W=440,H=250,l=46,b=210,uy=(b-20)/max,ux=(W-l-24)/(labels.length-1);let s=`<svg class="graph2" viewBox="0 0 ${W} ${H}">`;
+ for(let v=0;v<=max;v+=step){const y=b-v*uy;s+=`<line x1="${l}" y1="${y}" x2="${W-14}" y2="${y}" stroke="#e1dbf2" stroke-width="1.5"/><text x="${l-8}" y="${y+5}" text-anchor="end">${v}</text>`}
+ const pts=vals.map((v,k)=>[l+k*ux,b-v*uy]);s+=`<polyline points="${ptsStr(pts)}" fill="none" stroke="#9b7bff" stroke-width="4" stroke-linejoin="round"/>`;
+ pts.forEach((p,k)=>{s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6" fill="#ff6b6b" stroke="#fff" stroke-width="2"/><text x="${p[0].toFixed(1)}" y="${H-14}" text-anchor="middle">${labels[k]}</text>`});
+ return s+'</svg>'}
+function piePic(parts){const R=92,cx=104,cy=110,cols=['#ff8a5b','#2bb3e0','#ffc83d','#9b7bff','#3fbf6a'];let s=`<svg class="pie2" viewBox="0 0 400 220">`,a0=-Math.PI/2;
+ parts.forEach(([name,frac,lab],k)=>{const a1=a0+frac*2*Math.PI,lg=frac>.5?1:0,x0=cx+R*Math.cos(a0),y0=cy+R*Math.sin(a0),x1=cx+R*Math.cos(a1),y1=cy+R*Math.sin(a1),m=(a0+a1)/2,tr=R*.6;
+  s+=frac>=.999?`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${cols[k]}"/>`:`<path d="M${cx} ${cy}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${lg} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${cols[k]}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
+  if(lab)s+=`<text x="${(cx+tr*Math.cos(m)).toFixed(1)}" y="${(cy+tr*Math.sin(m)+6).toFixed(1)}" text-anchor="middle" class="pl">${lab}</text>`;
+  const ly=60+k*32;s+=`<rect x="226" y="${ly-15}" width="20" height="20" rx="5" fill="${cols[k]}"/><text x="256" y="${ly}" class="lg">${name}</text>`;a0=a1});
+ return s+'</svg>'}
+function dialPic(v){let s=`<svg class="dial" viewBox="0 0 220 220"><circle cx="110" cy="110" r="100" fill="#fff" stroke="#9b7bff" stroke-width="6"/>`;
+ for(let k=0;k<20;k++){const a=k*18*Math.PI/180,r1=k%2?84:78;s+=`<line x1="${(110+r1*Math.sin(a)).toFixed(1)}" y1="${(110-r1*Math.cos(a)).toFixed(1)}" x2="${(110+94*Math.sin(a)).toFixed(1)}" y2="${(110-94*Math.cos(a)).toFixed(1)}" stroke="#2a2340" stroke-width="${k%2?1.5:3}"/>`;
+  if(k%2===0)s+=`<text x="${(110+64*Math.sin(a)).toFixed(1)}" y="${(110-64*Math.cos(a)+5).toFixed(1)}" text-anchor="middle">${k*50}</text>`}
+ const a=v/1000*2*Math.PI;return s+`<line x1="110" y1="110" x2="${(110+80*Math.sin(a)).toFixed(1)}" y2="${(110-80*Math.cos(a)).toFixed(1)}" stroke="#ff6b6b" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="110" r="7" fill="#2a2340"/><text x="110" y="150" text-anchor="middle">grams</text></svg>`}
+const DIRS=['North','North-east','East','South-east','South','South-west','West','North-west'];
+function compassPic(){let s=`<svg class="dial" viewBox="0 0 220 220"><circle cx="110" cy="110" r="98" fill="#fff" stroke="#3fbf6a" stroke-width="5"/>`;
+ ['N','NE','E','SE','S','SW','W','NW'].forEach((d,k)=>{const a=k*45*Math.PI/180;s+=`<line x1="110" y1="110" x2="${(110+70*Math.sin(a)).toFixed(1)}" y2="${(110-70*Math.cos(a)).toFixed(1)}" stroke="${k%2?'#b9b3cf':'#2a2340'}" stroke-width="${k%2?2:3}"/><text x="${(110+86*Math.sin(a)).toFixed(1)}" y="${(110-86*Math.cos(a)+5).toFixed(1)}" text-anchor="middle">${d}</text>`});
+ return s+'</svg>'}
+const tablePic=(head,rows)=>`<table class="tb"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'],MDAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+const SOLIDS={'cube':[6,12,8],'cuboid':[6,12,8],'square pyramid':[5,8,5],'triangular prism':[5,9,6],'triangular pyramid':[4,6,4]};
+const UNITQ=[['A pencil is about 15','cm'],['A classroom door is about 2','m'],['A bag of rice weighs 5','kg'],['An egg weighs about 60','g'],['A bottle holds 1','ℓ'],['A spoon holds 5','mℓ'],
+ ['A bus is about 12','m'],['A strawberry weighs about 20','g'],['A fish tank holds 30','ℓ'],['A cup holds 250','mℓ'],['A storybook is about 25','cm'],['A school bag weighs 3','kg']];
+const FRUITS=['Durian','Mango','Papaya','Banana','Rambutan'];
+function genHi2(id,i,L){let o,say,text,pic='',cls='words',label=null;const nm=pick(NAMES),nm2=pick(NAMES.filter(x=>x!==nm)),lv=L===4?rnd(0,3):L;
+ const sv=(ans,c,f,st)=>nOpts(ans,c,f,st);
+ if(id==='n1000'){
+  if(L===0){let n,s,p;do{n=rnd(100,999);s=String(n);p=rnd(0,2)}while(s[p]==='0');const dg=+s[p],pw=2-p;
+   text=[...s].map((c,k)=>k===p?`<b class="hl">${c}</b>`:c).join('');cls='mid';o=sv(dg*10**pw,[dg,dg*10,dg*100,dg*1000].filter(x=>x!==dg*10**pw));say='What is the value of the red digit?'}
+  else if(L===1){const h=rnd(1,9),t=rnd(0,9),u=rnd(0,9),n=h*100+t*10+u;text=`${h*100} + ${t*10} + ${u} = ?`;cls='mid';o=sv(n,[h*100+u*10+t,h+t*10+u*100,n+10,n-10,n+100]);say='What number is this?'}
+  else if(L===2){const b=rnd(150,850),xs=new Set([b]);while(xs.size<4)xs.add(b+pick([-1,1])*rnd(1,90));const a=[...xs],mx=Math.max(...a);text='Which number is the greatest?';o={ans:n1(mx),ch:shuffle(a).map(n1)};say='Which number is the greatest?'}
+  else if(L===3){const n=rnd(120,880),d=pick([10,100]),up=Math.random()<.5,ans=up?n+d:n-d;text=`What is ${d} ${up?'more':'less'} than ${n}?`;o=sv(ans,[up?n-d:n+d,n+(d===10?100:10)*(up?1:-1),ans+1]);say='Find the number.'}
+  else{const n=rnd(101,989),u=pick([10,100]);if(n%u===u/2)return genHi2(id,i,L);const a=Math.round(n/u)*u;text=`Round ${n} to the nearest ${u===10?'ten':'hundred'}`;
+   o=sv(a,[Math.floor(n/u)*u,Math.ceil(n/u)*u,Math.round(n/(u===10?100:10))*(u===10?100:10),a+u]);say=`Round to the nearest ${u===10?'ten':'hundred'}.`}}
+ else if(id==='col1000'){let a,b,op;
+  if(L===0){do{a=rnd(100,800);b=rnd(100,999-a)}while(a%10+b%10>9||Math.floor(a/10)%10+Math.floor(b/10)%10>9);op='+'}
+  else if(L===1){do{a=rnd(300,999);b=rnd(100,a-100)}while(a%10<b%10||Math.floor(a/10)%10<Math.floor(b/10)%10);op='−'}
+  else if(L===2){do{a=rnd(100,800);b=rnd(100,999-a)}while(a%10+b%10<10&&Math.floor(a/10)%10+Math.floor(b/10)%10<10);op='+'}
+  else if(L===3){do{a=rnd(300,999);b=rnd(100,a-50)}while(!(a%10<b%10||Math.floor(a/10)%10<Math.floor(b/10)%10));op='−'}
+  else{if(Math.random()<.5){a=pick([1000,500,600,700,800,900,400]);b=rnd(101,a-11);op='−'}else{a=rnd(250,750);b=rnd(150,999-a);op='+'}}
+  const ans=op==='+'?a+b:a-b;text=colQ(a,b,op);cls='colq';o=sv(ans,[ans+10,ans-10,ans+100,ans-100,ans+1]);say=op==='+'?'Add the numbers.':'Subtract the numbers.'}
+ else if(id==='money2'){const D=x=>dol(x/100);
+  if(lv===0){const d=rnd(1,20),c=5*rnd(1,19);text=`$${d} and ${c}¢ = ?`;o=sv(d*100+c,[d*100+c*10,d*10+c,(d+1)*100+c,c*100+d].filter(x=>x!==d*100+c),D,5);say='Write the amount.'}
+  else if(lv===1){const a=5*rnd(40,900),b=5*rnd(40,900);text=`${D(a)} + ${D(b)} = ?`;cls='mid';o=sv(a+b,[a+b+100,a+b-100,a+b+10,a+b-10],D,5);say='Add the prices.'}
+  else if(lv===2){const P=pick([1000,2000,5000]),c=5*rnd(20,P/5-10);text=`Pay ${D(P)} for something that costs ${D(c)}. Change?`;o=sv(P-c,[P-c+100,P-c-100,P-c+10,c],D,5);say='How much change?'}
+  else{const items=shuffle(['Bag','Cap','Book','Toy','Kite','Ball']).slice(0,4),base=5*rnd(200,1800),pr=new Set();while(pr.size<4)pr.add(base+5*rnd(-60,60));const ps=[...pr];
+   const mx=Math.max(...ps),ans=items[ps.indexOf(mx)];text=items.map((it,k)=>`${it} ${D(ps[k])}`).join(' · ')+'<br>Which costs the most?';o={ans,ch:items.slice()};say='Which costs the most?'}
+  if(L===4&&lv>=2){const ps=[0,0,0].map(()=>5*rnd(60,900)),t=ps.reduce((x,y)=>x+y,0);text=`A pen costs ${D(ps[0])}, a ruler ${D(ps[1])} and a file ${D(ps[2])}. Total?`;o=sv(t,[t+100,t-100,t+10,ps[0]+ps[1]],D,5);say='Find the total.'}}
+ else if(id==='meas2'){
+  if(L===0){const [s,u]=pick(UNITQ);text=`${s} ___`;o={ans:u,ch:others(u,['cm','m','g','kg','mℓ','ℓ'],3)};say='Choose the best unit.'}
+  else if(L<=3){const [big,small,f]=[['m','cm',100],['kg','g',1000],['ℓ','mℓ',1000]][L-1],a=rnd(1,9),b=f===100?rnd(1,99):5*rnd(1,199),tot=a*f+b;
+   if(Math.random()<.5){text=`${a} ${big} ${b} ${small} = ? ${small}`;o=sv(tot,[a*f*10+b,a+b,a*100+b,tot+f],x=>`${n1(x)} ${small}`)}
+   else{text=`${n1(tot)} ${small} = ? ${big} ? ${small}`;const g=(x,y)=>`${x} ${big} ${y} ${small}`;o={ans:g(a,b),ch:others(g(a,b),[g(a+1,b),g(Math.floor(tot/100),tot%100),g(a,b*10%f),g(b%10||1,a)],4)}}
+   say='Convert the units.'}
+  else{const v=50*rnd(1,19);pic=dialPic(v);text='How heavy is it?';o=sv(v,[v+50,v-50,v+100,1000-v],x=>`${x} g`);say='Read the scale.'}}
+ else if(id==='shapes2'){
+  if(lv<=1){const n=rnd(3,8);pic=polyPic(n);text=lv?'How many corners?':'How many sides?';o=sv(n,[n+1,n-1,n+2]);say=lv?'How many corners?':'How many sides?'}
+  else if(lv===2){const N={3:'triangle',4:'square',5:'pentagon',6:'hexagon',8:'octagon'},k=pick([3,4,5,6,8]);pic=polyPic(k);text='What is this shape called?';o={ans:N[k],ch:others(N[k],Object.values(N),4)};say='What is this shape called?'}
+  else{const s=pick(Object.keys(SHP)),r=SHP[s].ra;pic=shapePic(s);text=`How many right angles?`;o=sv(r,[r+1,r+2,4,2,1,0].filter(x=>x!==r).concat([3]));o.ch=o.ch.slice(0,4);say='How many right angles?';
+   if(!o.ch.includes(String(r))&&!o.ch.includes(r))return genHi2(id,i,L)}
+  if(L===4&&Math.random()<.6){const s=pick(Object.keys(SOLIDS)),k=rnd(0,2),w=['faces','edges','corners'][k],a=SOLIDS[s][k];pic='';text=`How many ${w} does a ${s} have?`;o=sv(a,SOLIDS[s].concat([a+1,a-1,a+2]));say='Count the faces, edges or corners.'}}
+ else if(id==='calendar'){
+  if(lv===0){const d=rnd(0,6),af=Math.random()<.6,ans=DAYS[(d+(af?1:6))%7];text=`Which day comes ${af?'after':'before'} ${DAYS[d]}?`;o={ans,ch:others(ans,DAYS,3)};say=af?'Which day comes next?':'Which day comes before?'}
+  else if(lv===1){const m=rnd(0,11),af=Math.random()<.6,ans=MONTHS[(m+(af?1:11))%12];text=`Which month comes ${af?'after':'before'} ${MONTHS[m]}?`;o={ans,ch:others(ans,[MONTHS[(m+2)%12],MONTHS[(m+(af?11:1))%12],MONTHS[(m+6)%12],MONTHS[(m+3)%12]],3)};say=af?'Which month comes next?':'Which month comes before?'}
+  else if(lv===2){const m=rnd(0,11),a=MDAYS[m];text=`How many days are in ${MONTHS[m]}?${m===1?' (not a leap year)':''}`;o={ans:String(a),ch:shuffle(['28','30','31'])};say='How many days are in this month?'}
+  else{const d=rnd(0,6),n=rnd(3,20),ans=DAYS[(d+n)%7];text=`Today is ${DAYS[d]}. What day will it be in ${n} days?`;o={ans,ch:others(ans,[DAYS[(d+n+1)%7],DAYS[(d+n+6)%7],DAYS[(d+n+2)%7],DAYS[d]],4)};say='What day will it be?'}
+  if(L===4&&Math.random()<.6){const m=rnd(0,10),d=rnd(1,MDAYS[m]),w=pick([1,2,3]),n=w*7;let dd=d+n,mm=m;if(dd>MDAYS[m]){dd-=MDAYS[m];mm=m+1}const f=(x,y)=>`${x} ${MONTHS[y]}`,ans=f(dd,mm);
+   text=`What date is ${w} week${w>1?'s':''} after ${f(d,m)}?`;const alt=[];for(const k of [-1,1,7,-7,w,-w])if(d+n+k>0){let x=d+n+k,y=m;if(x>MDAYS[m]){x-=MDAYS[m];y=m+1}if(x<=MDAYS[y])alt.push(f(x,y))}o={ans,ch:others(ans,alt,4)};say='Work out the date.'}}
+ else if(id==='bargraph'){const scale=byL(L,[2,5,10,10,5]),max=scale*10,n=4,fr=shuffle(FRUITS.slice()).slice(0,n);let vals;
+  do{vals=fr.map(()=>L===3?5*rnd(1,20):scale*rnd(1,10))}while(new Set(vals).size<n||Math.max(...vals)>max);
+  const items=fr.map((f,k)=>[f,vals[k]]);pic=barHPic(items,scale,max);say='Read the bar graph.';text='';
+  const k=lv;if(k<=1){const [f,v]=pick(items);text=`How many pupils chose ${f}?`;o=sv(v,[v+scale,v-scale,v+1,v*2])}
+  else if(k===2){const mx=items.slice().sort((p,q)=>q[1]-p[1]),most=Math.random()<.5,ans=(most?mx[0]:mx[n-1])[0];text=`Which fruit was chosen by the ${most?'most':'fewest'} pupils?`;o={ans,ch:fr.slice()}}
+  else{const [p,q]=shuffle(items.slice()).slice(0,2).sort((x,y)=>y[1]-x[1]);if(L===4&&Math.random()<.5){const t=vals.reduce((x,y)=>x+y,0);text='How many pupils were asked altogether?';o=sv(t,[t+scale,t-scale,t+10])}
+   else{text=`How many more pupils chose ${p[0]} than ${q[0]}?`;o=sv(p[1]-q[1],[p[1],q[1],p[1]-q[1]+scale,p[1]+q[1]])}}}
+ else if(id==='wp2'||id==='wp6'){say='Read the word problem carefully.';
+  if(id==='wp2'){const k=L===4?rnd(0,4):L;
+   if(k===0){if(Math.random()<.5){const a=rnd(120,600),b=rnd(25,300);text=`${nm} has ${a} stickers. ${nm2} has ${b} more stickers than ${nm}. How many stickers does ${nm2} have?`;o=sv(a+b,[a-b,a+b+10,a+b-10,b])}
+    else{const a=rnd(300,900),b=rnd(100,a-50);text=`A shop had ${a} eggs. It sold ${b} eggs. How many eggs were left?`;o=sv(a-b,[a+b,a-b+10,a-b-10,a-b+100])}}
+   else if(k===1){const a=rnd(3,10),b=pick([2,3,4,5,6,7,8,9,10]);text=`There are ${a} boxes. Each box has ${b} pencils. How many pencils are there?`;o=sv(a*b,[a+b,a*b+b,a*b-b,a*(b+1)])}
+   else if(k===2){const b=rnd(2,9),q=rnd(2,10),a=b*q;text=Math.random()<.5?`${a} cookies are shared equally into ${b} bags. How many cookies are in each bag?`:`${a} children sit in groups of ${b}. How many groups are there?`;o=sv(q,[a-b,q+1,q-1,b])}
+   else if(k===3){if(Math.random()<.5){const a=rnd(40,90),b=rnd(10,30),c=rnd(5,40);text=`${nm} had ${a} marbles. ${nm} gave ${b} marbles to ${nm2} and then bought ${c} more. How many marbles does ${nm} have now?`;o=sv(a-b+c,[a+b+c,a-b-c,a-b+c+10,a-b])}
+    else{const a=rnd(3,9),b=rnd(4,9),c=rnd(2,a*b-2);text=`${nm} buys ${a} bags of oranges. Each bag has ${b} oranges. ${nm} eats ${c} oranges. How many oranges are left?`;o=sv(a*b-c,[a*b+c,a+b-c,a*b,a*b-c+1])}}
+   else{if(Math.random()<.5){const a=rnd(150,400),b=rnd(30,a-60);text=`A ribbon is ${a} cm long. ${nm} cuts off ${b} cm. How long is the ribbon now?`;o=sv(a-b,[a+b,a-b+10,a-b-10,b],x=>`${x} cm`)}
+    else{const a=rnd(20,50),b=rnd(300,a*100-200);text=`${nm} had $${a}. ${nm} spent ${dol(b/100)}. How much money is left?`;o=sv(a*100-b,[a*100+b,a*100-b+100,a*100-b-10,b],x=>dol(x/100),5)}}}
+  else{const k=L===4?rnd(0,4):L;
+   if(k===0){const d=pick([3,4,5,8]),n=rnd(1,d-1),t=d*rnd(4,20);text=`${nm} had $${t}. ${nm} spent ${F(n,d)} of the money. How much money was left?`;o=sv(t*(d-n)/d,[t*n/d,t-n,t*(d-n)/d+d],x=>`$${x}`)}
+   else if(k===1){const t=pick([40,60,80,120,160,200,240]),p=pick([10,15,20,25,30,40,45,60,75]),g=t*p/100;if(!Number.isInteger(g))return genHi2(id,i,L);text=`There are ${t} pupils. ${p}% of them wear glasses. How many pupils do not wear glasses?`;o=sv(t-g,[g,t-p,t+g,100-p])}
+   else if(k===2){let a,b;do{a=rnd(1,6);b=rnd(2,9)}while(a>=b||gcd(a,b)!==1);const q=rnd(3,15);text=`${nm} and ${nm2} share $${(a+b)*q} in the ratio ${a} : ${b}. How much more money does ${nm2} get than ${nm}?`;o=sv((b-a)*q,[b*q,a*q,(a+b)*q,b-a],x=>`$${x}`)}
+   else if(k===3){const m=rnd(15,80),d=rnd(4,40),t=2*m+d;text=`${nm} and ${nm2} have ${t} stamps altogether. ${nm} has ${d} more stamps than ${nm2}. How many stamps does ${nm2} have?`;o=sv(m,[m+d,t-d,t/2|0,m+1])}
+   else{const n=rnd(3,6),av=rnd(4,20),na=av+rnd(1,3),x=na*(n+1)-n*av;text=`The average mass of ${n} boxes is ${av} kg. Another box of ${x} kg is added. What is the new average mass?`;o=sv(na,[(n*av+x)/n,av+x,na+1,av],x=>`${fm(x)} kg`)}}}
+ else if(id==='mental'){say='Work it out in your head.';cls='mid';
+  if(lv===0){const a=rnd(2,99),p=pick([10,100]);text=`${a} × ${p} = ?`;o=sv(a*p,[a*p*10,a*p/10,a+p,a*p+p])}
+  else if(lv===1){const p=pick([10,100]),a=rnd(2,99);text=`${n1(a*p)} ÷ ${p} = ?`;o=sv(a,[a*10,a*p,a+1,a*p/100||a+10])}
+  else if(lv===2){const t=rnd(2,9)*10,b=rnd(2,9);text=`${t} × ${b} = ?`;o=sv(t*b,[t*b*10,t*b/10,t+b,(t+10)*b])}
+  else{if(Math.random()<.5){const x=rnd(2,9)*10,y=rnd(2,9)*10;text=`${x} × ${y} = ?`;o=sv(x*y,[x*y/10,x*y*10,x*y+100,x+y])}else{const b=rnd(2,9),q=rnd(2,9)*100,a=q*b;text=`${n1(a)} ÷ ${b} = ?`;o=sv(q,[q*10,q/10,q+100,q-100])}}
+  if(L===4&&Math.random()<.4){const [x,y,a]=pick([[25,4,100],[25,8,200],[125,8,1000],[50,6,300],[99,6,594],[99,4,396],[101,7,707]]);text=`${x} × ${y} = ?`;o=sv(a,[a+x,a-y,a*10,a+10])}}
+ else if(id==='fracdec'){
+  if(lv===0){const n=rnd(1,9);text=`${F(n,10)} = ?`;cls='mid';o=sv(n/10,[n/100,n,(n+1)/10,n/1000],null,.1)}
+  else if(lv===1){let n;do{n=rnd(1,99)}while(n%10===0);text=`${F(n,100)} = ?`;cls='mid';o=sv(n/100,[n/10,n/1000,(n+1)/100,(n+10)/100],null,.01)}
+  else if(lv===2){const [n,d]=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10],[9,10],[1,20],[3,20],[1,25],[3,25]]);text=`${fm(n/d)} = ?`;cls='mid';label=LB;o=fOpts([n,d],[[n,d+1],[d,n*10],[n+1,d],[n*10,d],[n,10]])}
+  else{const [n,d]=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,8],[3,8],[1,20],[7,20],[9,25],[3,50]]);text=`${F(n,d)} = ?`;cls='mid';o=sv(n/d,[+(n+'.'+d),d/n>9?n/10:d/n,n/d*10,n/(d*10)],null,.05)}
+  if(L===4&&Math.random()<.5){const set=shuffle([[1,2,.5],[1,4,.25],[3,4,.75],[2,5,.4],[3,5,.6],[1,5,.2],[4,5,.8],[1,10,.1],[7,10,.7]]).slice(0,4),best=set.reduce((a,b)=>b[2]>a[2]?b:a);
+   const show=set.map((s,k)=>k%2?fm(s[2]):`${s[0]}/${s[1]}`),ans=show[set.indexOf(best)];text='Which is the greatest?';cls='words';label=LB;o={ans,ch:shuffle(show)}}
+  say='Change the fraction or decimal.';if(o.ch&&L===4&&text==='Which is the greatest?')say='Which is the greatest?'}
+ else if(id==='angles'){
+  if(lv===0){const kind=pick(['acute','right','obtuse','straight']),a=kind==='acute'?5*rnd(4,16):kind==='right'?90:kind==='obtuse'?5*rnd(20,34):180;pic=angPic(a);text='What kind of angle is this?';o={ans:kind,ch:['acute','right','obtuse','straight']};say='What kind of angle is this?'}
+  else if(lv===1){const t=pick([['a quarter turn',90],['a half turn',180],['a three-quarter turn',270],['a full turn',360]]);if(Math.random()<.5){text=`How many degrees are in ${t[0]}?`;o=sv(t[1],[90,180,270,360,45],x=>`${x}°`)}else{text=`How many right angles make ${t[0]}?`;o=sv(t[1]/90,[1,2,3,4,t[1]/90+1])}say='Think about turns.'}
+  else if(lv===2){const h=rnd(1,11),a=30*Math.min(h,12-h);pic=clock(h,false);text=`What is the smaller angle between the hands at ${h} o'clock?`;o=sv(a,[a+30,a-30,h*30,360-a],x=>`${x}°`,30);say='Find the angle between the hands.'}
+  else{const s=pick(Object.keys(SHP)),k=SHP[s].sym;pic=shapePic(s);text=`How many lines of symmetry does this ${s} have?`;o=sv(k,[k+1,k-1,k+2,0,4]);if(k===0)o=sv(0,[1,2,3,4]);say='Count the lines of symmetry.'}
+  if(L===4&&Math.random()<.5){const d=rnd(0,7),t=pick([45,90,135,180]),cw=Math.random()<.5,e=(d+(cw?1:-1)*t/45+8)%8,ans=DIRS[e];pic=compassPic();text=`Facing ${DIRS[d]}, turn ${t}° ${cw?'clockwise':'anticlockwise'}. Which way are you facing?`;
+   o={ans,ch:others(ans,[DIRS[(d+(cw?-1:1)*t/45+16)%8],DIRS[(e+1)%8],DIRS[(e+7)%8],DIRS[(e+4)%8]],4)};say='Use the compass.'}}
+ else if(id==='linegraph'){const days=['Mon','Tue','Wed','Thu','Fri','Sat'],step=10,vals=days.map(()=>step*rnd(1,9)),full=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  pic=linePic(days,vals,step,100);say='Read the line graph.';
+  if(lv===0){const k=rnd(0,5);text=`How many ice creams were sold on ${full[k]}?`;o=sv(vals[k],[vals[k]+10,vals[k]-10,vals[(k+1)%6],vals[k]+5])}
+  else if(lv===1){const mx=Math.max(...vals);if(vals.filter(v=>v===mx).length>1)return genHi2(id,i,L);const ans=full[vals.indexOf(mx)];text='On which day were the most ice creams sold?';o={ans,ch:others(ans,full,4)}}
+  else if(lv===2){const [a,b]=shuffle([0,1,2,3,4,5]).slice(0,2);if(vals[a]===vals[b])return genHi2(id,i,L);text=`How many more ice creams were sold on ${full[vals[a]>vals[b]?a:b]} than on ${full[vals[a]>vals[b]?b:a]}?`;const d=Math.abs(vals[a]-vals[b]);o=sv(d,[d+10,d-10,vals[a],vals[b]])}
+  else{const inc=vals.slice(1).map((v,k)=>v-vals[k]),mx=Math.max(...inc);if(mx<=0||inc.filter(x=>x===mx).length>1)return genHi2(id,i,L);const k=inc.indexOf(mx),f=j=>`${days[j]} to ${days[j+1]}`;
+   text='Between which two days did sales go up the most?';o={ans:f(k),ch:others(f(k),[0,1,2,3,4].filter(j=>j!==k).map(f),4)}}
+  if(L===4&&Math.random()<.4){const names=shuffle(NAMES.slice()).slice(0,4),bk=names.map(()=>rnd(3,25)),t=bk.reduce((x,y)=>x+y,0);pic=tablePic(['Pupil','Books read'],names.map((n,k)=>[n,bk[k]]));text='How many books did the four pupils read altogether?';o=sv(t,[t+10,t-10,t+1,Math.max(...bk)]);say='Read the table.'}}
+ else if(id==='fracadd'){label=LB;say='Work with the fractions.';const pf=()=>{const d=rnd(2,8);return[rnd(1,d-1),d]};
+  if(lv<=1){let a,b,c,d;do{[a,b]=pf();[c,d]=pf()}while(b===d||(lv===1&&a/b<=c/d)||(lv===0&&a/b+c/d>=1.5));const s=lv?-1:1,N=a*d+s*c*b,D=b*d;text=`${F(a,b)} ${lv?'−':'+'} ${F(c,d)} = ?`;cls='mid';o=fOpts([N,D],[[a+s*c||1,b+d],[Math.abs(a+s*c)||1,b*d],[N+1,D],[a*c,b*d]])}
+  else if(lv===2){let a,b,c,d;do{[a,b]=pf();[c,d]=pf()}while(b===d);const w1=rnd(1,4),w2=rnd(1,4),N=(w1*b+a)*d+(w2*d+c)*b,D=b*d;text=`${M(w1,a,b)} + ${M(w2,c,d)} = ?`;cls='mid';o=fOpts([N,D],[[N+D,D],[N-D,D],[(w1+w2)*D+a+c,D],[N+1,D]])}
+  else{let a,b,c,d,w1,w2,N;do{[a,b]=pf();[c,d]=pf();w1=rnd(2,5);w2=rnd(1,w1-1);N=(w1*b+a)*d-(w2*d+c)*b}while(b===d||a/b>=c/d||N<=0);const D=b*d;text=`${M(w1,a,b)} − ${M(w2,c,d)} = ?`;cls='mid';o=fOpts([N,D],[[N+D,D],[Math.abs(N-D)||1,D],[N+1,D],[(w1-w2)*D+Math.abs(a*d-c*b),D]])}
+  if(L===4&&Math.random()<.5){const [n,d]=pf(),q=d*rnd(2,12);label=null;text=`${F(n,d)} of ${q} = ?`;cls='mid';o=sv(n*q/d,[q/d,n*q,q-n*q/d,n*q/d+1])}}
+ else if(id==='dec5'){say='Multiply or divide the decimal.';cls='mid';const x2=()=>rnd(101,9999)/100;
+  if(lv===0){const x=x2(),p=pick([10,100,1000]);text=`${fm(x)} × ${n1(p)} = ?`;o=sv(x*p,[x*p*10,x*p/10,x+p,x*p/100],null,.1)}
+  else if(lv===1){const p=pick([10,100,1000]),ri=rnd(11,p===10?9999:999),r=ri/1000,x=ri*p/1000;text=`${fm(x)} ÷ ${n1(p)} = ?`;o=sv(r,[r*10,r/10>=.001?r/10:r*100,x*p,r+1],null,.01)}
+  else if(lv===2){const a=rnd(11,999),b=rnd(2,9);text=`${fm(a/100)} × ${b} = ?`;o=sv(a*b/100,[a*b/10,a*b/1000,a*b/100+b,a/100+b],null,.01)}
+  else{const q=rnd(11,999),b=rnd(2,9);text=`${fm(q*b/100)} ÷ ${b} = ?`;o=sv(q/100,[q/10,q/1000,q*b/100-b,(q+1)/100],null,.01)}
+  if(L===4&&Math.random()<.5){const a=rnd(11,99)/10,t=pick([20,30,40,50]);if(Math.random()<.5){text=`${fm(a)} × ${t} = ?`;o=sv(a*t,[a*t/10,a*t*10,a*t+t,a*(t/10)],null,1)}else{const v=a*t;text=`${fm(v)} ÷ ${t} = ?`;o=sv(a,[a*10,a/10,a+1,a-.1>0?a-.1:a+.2],null,.1)}}}
+ else if(id==='units'){say='Convert the units.';
+  if(lv<=2){const [big,small,f]=[['km','m',1000],['kg','g',1000],['ℓ','mℓ',1000]][lv],a=rnd(1,95)*(Math.random()<.5?100:10)+(Math.random()<.3?5:0),v=a/f;
+   if(Math.random()<.5){text=`${fm(v)} ${big} = ? ${small}`;o=sv(a,[a*10,a/10,a+f,v*100],x=>`${n1(x)} ${small}`)}else{text=`${n1(a)} ${small} = ? ${big}`;o=sv(v,[v*10,v/10,a/100,v+1],x=>`${fm(x)} ${big}`,.1)}}
+  else if(lv===3){const h=rnd(1,5),m=rnd(1,59),t=h*60+m;if(Math.random()<.5){text=`${h} h ${m} min = ? min`;o=sv(t,[h*100+m,t+60,t-60,h+m],x=>`${x} min`)}else{text=`${t} min = ? h ? min`;const f=(x,y)=>`${x} h ${y} min`;o={ans:f(h,m),ch:others(f(h,m),[f(Math.floor(t/100),t%100),f(h+1,m),f(h,(m+30)%60),f(h-1>0?h-1:h+2,m)],4)}}}
+  if(L===4&&Math.random()<.6){const [big,small]=pick([['km','m'],['kg','g'],['ℓ','mℓ']]),a=rnd(1,9),b=pick([5,40,125,250,600,8,75]),v=a+b/1000;text=`${a} ${big} ${b} ${small} = ? ${big}`;o=sv(v,[a+b/100,a+b/10,a*1000+b,v+1],x=>`${fm(x)} ${big}`,.01)}}
+ else if(id==='anglesum'){say='Find the unknown angle.';const dg=x=>`${x}°`;
+  if(lv===0){const a=5*rnd(5,31);pic=raysPic([a,180-a],[dg(a),'?']);text='Find the unknown angle on the straight line.';o=sv(180-a,[360-a,a,90-a>0?90-a:a+10,180-a+10],dg)}
+  else if(lv===1){const a=5*rnd(12,40),b=5*rnd(12,Math.min(40,(330-a)/5)),c=360-a-b;if(c<60)return genHi2(id,i,L);pic=raysPic([a,b,c],[dg(a),dg(b),'?']);text='Find the unknown angle at the point.';o=sv(c,[180-a-b>0?180-a-b:c+20,c+10,c-10,a+b],dg)}
+  else if(lv===2){const A=5*rnd(7,20),B=5*rnd(7,Math.min(20,(170-A)/5)),C=180-A-B;pic=triPic2(A,B,[dg(A),dg(B),'?']);text='Find the unknown angle in the triangle.';o=sv(C,[360-A-B,A+B,C+10,90-A>0?90-A:C-10],dg)}
+  else{if(Math.random()<.5){const base=5*rnd(8,16),ap=180-2*base;pic=triPic2(base,base,['?','',dg(ap)]);text='This triangle is isosceles. Find the unknown angle.';o=sv(base,[ap,180-ap,base+10,base-10],dg)}
+   else{const A=5*rnd(6,12);pic=triPic2(90,A,['90°',dg(A),'?']);text='Find the unknown angle in the right-angled triangle.';o=sv(90-A,[180-A,A,90-A+10,180-90-A+5],dg)}}
+  if(L===4&&Math.random()<.4){const a=5*rnd(11,25),b=5*rnd(11,25),c=5*rnd(11,25),d=360-a-b-c;if(d<30||d>170)return genHi2(id,i,L);pic='';text=`A four-sided figure has angles of ${a}°, ${b}° and ${c}°. Find the fourth angle.`;o=sv(d,[180-a,d+10,d-10,540-a-b-c],dg)}}
+ else if(id==='powers'){say='Squares and cubes.';cls='mid';
+  if(lv===0){const n=rnd(2,12);text=`${n}² = ?`;o=sv(n*n,[2*n,n*n+n,n*n-n,(n+1)*(n+1)])}
+  else if(lv===1){const n=pick([2,3,4,5,6,10]);text=`${n}³ = ?`;o=sv(n**3,[3*n,n*n,n**3+n,(n+1)**3])}
+  else if(lv===2){const n=rnd(2,12);text=`√${n*n} = ?`;o=sv(n,[n*n/2,n+1,n-1,2*n])}
+  else{const n=rnd(3,12),sq=n*n,ch=[sq];while(ch.length<4){const x=rnd(8,150);if(Math.sqrt(x)%1&&!ch.includes(x))ch.push(x)}text='Which is a square number?';cls='words';o={ans:n1(sq),ch:shuffle(ch).map(n1)};say='Which is a square number?'}
+  if(L===4&&Math.random()<.5){if(Math.random()<.5){const a=rnd(2,9),b=rnd(2,9);text=`${a}² + ${b}² = ?`;o=sv(a*a+b*b,[(a+b)**2,2*a+2*b,a*a*b*b,a*a+b])}else{const n=rnd(3,12);text=`A square has an area of ${n*n} cm². How long is each side?`;cls='words';o=sv(n,[n*n/4,n+1,2*n,n-1],x=>`${fm(x)} cm`)}}}
+ else if(id==='propo'){say='Use the rate to work it out.';
+  if(lv===0){const n=rnd(2,8),u=5*rnd(10,150);text=`${n} pens cost ${dol(n*u/100)}. How much does 1 pen cost?`;o=sv(u,[u*2,n*u,u+n*5,u-5],x=>dol(x/100),5)}
+  else if(lv===1){const a=rnd(2,6),u=rnd(2,9),b=rnd(2,10);if(a===b)return genHi2(id,i,L);text=`${a} kg of rice cost $${a*u}. How much do ${b} kg cost?`;o=sv(b*u,[a*u+b,b*a*u,(b-a)*u,b*u+u],x=>`$${x}`)}
+  else if(lv===2){const e=rnd(2,5),c=e*pick([4,6]),m=rnd(2,5);text=`A recipe uses ${e} eggs to make ${c} cupcakes. How many eggs are needed for ${c*m} cupcakes?`;o=sv(e*m,[e+m,e*m+e,c*m/e,e*(m+1)])}
+  else{const t=rnd(2,6),r=rnd(4,20),n=rnd(2,12);if(n===t)return genHi2(id,i,L);text=`A machine makes ${t*r} toys in ${t} minutes. How many toys does it make in ${n} minutes?`;o=sv(r*n,[t*r*n,t*r+n,r*(n+1),r*n-r])}
+  if(L===4&&Math.random()<.5){const pa=rnd(2,5),pb=rnd(3,6),ua=5*rnd(60,200);let ub;do{ub=5*rnd(60,200)}while(ub===ua);text=`Pack A: ${pa} for ${dol(pa*ua/100)}. Pack B: ${pb} for ${dol(pb*ub/100)}. Which pack is cheaper for each item?`;o={ans:ua<ub?'Pack A':'Pack B',ch:['Pack A','Pack B']}}}
+ else if(id==='pie'){say='Read the pie chart.';const fr=shuffle(['Swimming','Football','Badminton','Running']);
+  if(L===0){const sets=[[.5,.25,.25],[.25,.5,.25],[.25,.25,.5],[.5,.5]],s=pick(sets),parts=s.map((f,k)=>[fr[k],f,'']);pic=piePic(parts);const k=rnd(0,s.length-1),fs2={'0.5':'1/2','0.25':'1/4'};
+   text=`What fraction of the pupils chose ${fr[k]}?`;label=LB;o={ans:fs2[s[k]],ch:['1/2','1/4','3/4','1/3']}}
+  else{let ps;do{ps=[5*rnd(2,12),5*rnd(2,10),5*rnd(2,8)];ps.push(100-ps[0]-ps[1]-ps[2])}while(ps[3]<10||new Set(ps).size<4);const parts=ps.map((p,k)=>[fr[k],p/100,p+'%']);
+   const N=pick([40,60,80,120,200,400]),cnt=p=>N*p/100;
+   if(L===1){const k=rnd(0,3);parts[k][2]='?';pic=piePic(parts);text=`What percentage of the pupils chose ${fr[k]}?`;o=sv(ps[k],[100-ps[k],ps[(k+1)%4],ps[k]+5,ps[k]-5],x=>`${x}%`,5)}
+   else if(L===2){const k=rnd(0,3);if(!Number.isInteger(cnt(ps[k])))return genHi2(id,i,L);pic=piePic(parts);text=`${N} pupils were asked. How many chose ${fr[k]}?`;o=sv(cnt(ps[k]),[ps[k],N-cnt(ps[k]),cnt(ps[k])+5,cnt(ps[k])*2])}
+   else if(L===3){const k=rnd(0,3);if(!Number.isInteger(cnt(ps[k])))return genHi2(id,i,L);pic=piePic(parts);text=`${cnt(ps[k])} pupils chose ${fr[k]}. How many pupils were asked altogether?`;o=sv(N,[cnt(ps[k])*ps[k],100,N/2,N+cnt(ps[k])])}
+   else{const [a,b]=shuffle([0,1,2,3]).slice(0,2),d=Math.abs(cnt(ps[a])-cnt(ps[b]));if(!Number.isInteger(d)||d===0)return genHi2(id,i,L);pic=piePic(parts);const hi=ps[a]>ps[b]?a:b,lo=hi===a?b:a;
+    text=`${N} pupils were asked. How many more chose ${fr[hi]} than ${fr[lo]}?`;o=sv(d,[Math.abs(ps[a]-ps[b]),d+5,cnt(ps[hi]),d*2])}}}
+ else if(id==='vol6'){say='Work out the volume.';const c3=x=>`${n1(x)} cm³`,lt=x=>`${fm(x)} ℓ`;
+  if(lv===0){const e=rnd(2,12);pic=cubPic(e+' cm',e+' cm',e+' cm');text='Volume of the cube?';o=sv(e**3,[e*e,6*e*e,3*e,e**3+e],c3)}
+  else if(lv===1){const l=10*rnd(2,6),w=10*rnd(1,4),h=10*rnd(1,5);pic=cubPic(l+' cm',w+' cm',h+' cm');text='How many litres of water can this tank hold when full?';o=sv(l*w*h/1000,[l*w*h/100,l*w*h/10000,l*w*h,(l+w+h)/10],lt,1)}
+  else if(lv===2){const e=rnd(2,12);text=`A cube has a volume of ${n1(e**3)} cm³. How long is each edge?`;o=sv(e,[e*e,e**3/3|0,e+1,e-1],x=>`${x} cm`)}
+  else{const l=10*rnd(2,5),w=10*rnd(1,3),h=rnd(2,15),V=l*w*h/1000;pic=cubPic(l+' cm',w+' cm','?');text=`${fm(V)} ℓ of water is poured into this empty tank. How deep is the water?`;o=sv(h,[h*10,h+1,h-1,V*10],x=>`${fm(x)} cm`)}
+  if(L===4&&Math.random()<.5){const l=10*rnd(2,6),w=10*rnd(2,4),h=10*rnd(2,5),[fn,fd]=pick([[1,2],[1,4],[3,4],[2,5],[3,5]]),cap=l*w*h/1000,more=cap*(fd-fn)/fd;pic=cubPic(l+' cm',w+' cm',h+' cm');
+   text=`The tank is ${F(fn,fd)} full of water. How many more litres are needed to fill it?`;o=sv(more,[cap*fn/fd,cap,more+1,more*2],lt,.5)}}
+ if(!o||!o.ch||o.ch.length<2||!o.ch.map(String).includes(String(o.ans)))return genHi2(id,i,L);
+ return{pic,text,cls,say,ans:o.ans,ch:o.ch,label,hi:1}}
+
 function count(t,n,c,mx){return{pic:group(t[0],n),text:`How many ${t[1]}?`,words:1,say:`How many ${t[1]} can you count?`,ans:n,ch:choices(n,c,1,mx,[])}}
 const byL=(L,a)=>a[Math.min(L,a.length-1)];
 function addPic(t,a,b,hide){return hide?'':group(t[0],a)+PLUS+group(t[0],b)}
 const NEWW=new Set(['numwords','ordinal','measure','letterpat','coins','oddeven','numline','column','story','make','graph']);
-function gen(id,i,L){if(HI.has(id))return genHi(id,i,L);if(NEWW.has(id))return genNew(id,i,L);const t=pick(THINGS),C=L>=3?4:3;
+const HI2=new Set(['n1000','col1000','money2','meas2','shapes2','calendar','bargraph','wp2','mental','fracdec','angles','linegraph','fracadd','dec5','units','anglesum','powers','propo','pie','vol6','wp6']);
+function gen(id,i,L){if(HI2.has(id))return genHi2(id,i,L);if(HI.has(id))return genHi(id,i,L);if(NEWW.has(id))return genNew(id,i,L);const t=pick(THINGS),C=L>=3?4:3;
  if(id==='c5'){const mx=byL(L,[3,4,5,5,5]);return count(t,rnd(L===3?3:1,mx),L>=3?4:3,Math.max(mx,4))}
  if(id==='c10'){const r=byL(L,[[1,6],[3,8],[4,10],[6,10],[1,10]]);return count(t,rnd(r[0],r[1]),C,10)}
  if(id==='findnum'){const mx=byL(L,[3,5,7,10,10]),n=rnd(1,mx);return{text:sound?'Find the number you hear!':`Find ${n}!`,words:1,say:`Find the number ${n}!`,ans:n,ch:choices(n,L>=4?4:3,1,Math.max(mx,4),[])}}
